@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ロックアウト 〜開幕を取り戻せ〜</title>
+<style>
+:root{
+  --bg:#f2f3f5; --card:#ffffff; --ink:#14213d; --muted:#5b6577; --line:#dde1e8;
+  --navy:#0f2040; --navy2:#1b3560; --red:#c8102e; --red-d:#9c0c24; --gold:#c9970d;
+  --green:#178a4c; --amber:#d97706; --bar-bg:#e6e9ef;
+  --owner:#1b4f9c; --player:#c8102e;
+  --shadow:0 2px 10px rgba(15,32,64,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1420; --card:#182238; --ink:#eef1f6; --muted:#a7b0c2; --line:#2a3652; --bar-bg:#26314d; --shadow:0 2px 10px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.65}
+button{font:inherit;cursor:pointer;min-height:48px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 40px}
+
+/* header */
+.hero{background:var(--navy);color:#fff;margin:0 -14px;padding:22px 18px 18px;border-bottom:5px solid var(--red)}
+.hero .kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:#f3c969;margin:0 0 6px}
+.hero h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:900}
+.hero h1 span{color:#ff5a6e}
+.hero p{margin:0;font-size:14px;color:#d6deee}
+.count-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.count-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 12px;min-width:104px}
+.count-box b{display:block;font-size:20px;line-height:1.1}
+.count-box small{font-size:11px;color:#c3cee6;letter-spacing:.06em}
+
+/* meters */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-top:14px}
+.panel h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:4px;height:18px;background:var(--red);border-radius:2px;display:inline-block}
+.meter{margin:10px 0}
+.meter-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.meter-top span:last-child{font-variant-numeric:tabular-nums}
+.meter-note{font-size:11.5px;color:var(--muted);margin-top:2px}
+.bar{height:10px;background:var(--bar-bg);border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+.fill-progress{background:var(--green)} .fill-fan{background:var(--red)} .fill-owner{background:var(--owner)} .fill-player{background:#e0611a} .fill-trust{background:var(--gold)}
+.danger{color:var(--red)!important}
+
+/* issues */
+.issue{padding:10px 0;border-top:1px dashed var(--line)}
+.issue:first-of-type{border-top:none}
+.issue-head{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800}
+.issue-head .st{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bar-bg);white-space:nowrap}
+.issue-head .st.ok{background:#e2f4e9;color:#0f6b38}
+@media (prefers-color-scheme: dark){ .issue-head .st.ok{background:#123d26;color:#7fe0a8} }
+.track{position:relative;height:12px;background:linear-gradient(90deg,var(--player),#e8e8e8 50%,var(--owner));border-radius:99px;margin:8px 0 4px;opacity:.92}
+.pin{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--navy);transform:translate(-50%,-50%);transition:left .5s ease;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.zone{position:absolute;top:0;bottom:0;left:38%;width:24%;background:rgba(255,255,255,.45);border-left:2px dashed rgba(15,32,64,.5);border-right:2px dashed rgba(15,32,64,.5)}
+.issue-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);gap:10px}
+.issue-ends span:last-child{text-align:right}
+
+/* event */
+.week-badge{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:99px}
+.date-label{font-size:12.5px;color:var(--muted);margin-left:8px;font-weight:700}
+.headline{font-size:21px;line-height:1.4;margin:10px 0 8px;font-weight:900}
+.event-body{font-size:14.5px}
+.event-body p{margin:0 0 10px}
+.quote{border-left:4px solid var(--gold);background:color-mix(in srgb,var(--card) 88%, #c9970d 12%);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13.5px;margin:12px 0}
+.quote b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.choices{display:grid;gap:10px;margin-top:14px}
+.choice{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 14px;width:100%}
+.choice:hover,.choice:active{border-color:var(--navy)}
+.choice b{display:block;font-size:15.5px;margin-bottom:3px}
+.choice span{font-size:13px;color:var(--muted);display:block}
+.choice .tag{display:inline-block;font-size:11px;font-weight:800;color:var(--red);margin-bottom:4px;letter-spacing:.05em}
+
+/* result */
+.result-box{border:2px solid var(--green);border-radius:12px;padding:14px;margin-top:14px;background:color-mix(in srgb,var(--card) 92%, #178a4c 8%)}
+.result-box h3{margin:0 0 6px;font-size:16px}
+.result-box p{font-size:14px;margin:0 0 8px}
+.deltas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.delta{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--bar-bg)}
+.delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.bad-up{color:var(--red)} .delta.good-down{color:var(--green)}
+.primary{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;margin-top:14px}
+.primary:active{background:var(--red-d)}
+.secondary{display:block;width:100%;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;margin-top:10px}
+
+/* log */
+.log{list-style:none;margin:0;padding:0;font-size:13px}
+.log li{padding:8px 0;border-top:1px dashed var(--line)}
+.log li:first-child{border-top:none}
+.log b{color:var(--navy)}
+@media (prefers-color-scheme: dark){ .log b{color:#9db9ea} }
+
+/* intro / ending */
+.big-rank{font-size:64px;font-weight:900;line-height:1;text-align:center;color:var(--red);margin:8px 0}
+.center{text-align:center}
+.terms{font-size:13.5px}
+.terms li{margin-bottom:6px}
+.hidden{display:none!important}
+.explain{display:grid;gap:10px}
+.explain .row{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+.explain p{margin:0;font-size:14px}
+.footer-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:22px}
+.flash{animation:flash .5s}
+@keyframes flash{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="hero">
+      <p class="kicker">労使交渉シミュレーション</p>
+      <h1>ロックアウト<br>〜<span>開幕</span>を取り戻せ〜</h1>
+      <p>2026年12月2日、労使協定が失効し、MLBはロックアウトに突入した。FA契約もトレードも全面凍結。開幕予定日は2027年3月24日。あなたはコミッショナーとして、オーナー側と選手会の両方をまとめ、開幕に間に合わせなければならない。</p>
+    </div>
+
+    <div class="panel">
+      <h2>ロックアウトって何？（30秒で）</h2>
+      <div class="explain">
+        <div class="row"><div class="num">1</div><p><b>ストライキの逆。</b>選手が「働かない」のではなく、球団側が「新しいルールが決まるまで働かせない・契約しない」と宣言した状態。</p></div>
+        <div class="row"><div class="num">2</div><p><b>最大の争点はサラリーキャップ。</b>年俸総額に上限を設けたいオーナー側 vs「給料を抑えるための口実だ」と絶対反対の選手会。</p></div>
+        <div class="row"><div class="num">3</div><p><b>長引けば開幕が飛ぶ。</b>交渉がまとまらなければキャンプ短縮、開幕延期、試合数削減、最悪はシーズン消滅。</p></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>あなたの仕事</h2>
+      <div class="explain">
+        <div class="row"><div class="num">▶</div><p>毎週1つ、事件が起きる。<b>4つの選択肢</b>からどう動くか選ぶと、合意進捗・両陣営の結束・ファンの怒り・自分の信頼が動く。無難な手もあれば、大きく進む代わりに誰かが怒る博打手もある。</p></div>
+        <div class="row"><div class="num">▶</div><p><b>合意進捗が100</b>になれば妥結。早いほどランクが上がる（第8週まで＝Sランク／162試合フル開催）。</p></div>
+        <div class="row"><div class="num">▶</div><p>どれかの数字が限界を超えると<b>強制終了</b>。ファンの怒り100＝ボイコット、結束0＝陣営分裂、信頼0＝コミッショナー解任。</p></div>
+        <div class="row"><div class="num">▶</div><p>5つの争点は、真ん中の<b>「妥結ゾーン」</b>に寄せるほど合意が進みやすい。片方に寄せすぎると、もう片方が硬化する。</p></div>
+      </div>
+      <button class="primary" id="startBtn">交渉をはじめる（第1週へ）</button>
+    </div>
+
+    <p class="footer-note">※実在の争点（サラリーキャップ案・最低年俸・収益分配・国際ドラフト・贅沢税）をもとにしたフィクションのゲームです。登場する発言・事件は創作です。</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="hero">
+      <p class="kicker">COMMISSIONER'S OFFICE</p>
+      <h1 style="font-size:23px">ロックアウト 〜開幕を取り戻せ〜</h1>
+      <div class="count-row">
+        <div class="count-box"><small>現在</small><b id="uiWeek">第1週</b></div>
+        <div class="count-box"><small>開幕予定日まで</small><b id="uiDays">あと112日</b></div>
+        <div class="count-box"><small>合意進捗</small><b id="uiProg">15%</b></div>
+      </div>
+    </div>
+
+    <div class="panel" id="meterPanel">
+      <h2>情勢</h2>
+      <div id="meters"></div>
+    </div>
+
+    <div class="panel">
+      <h2>5つの争点 — いまの落としどころ</h2>
+      <div id="issues"></div>
+      <p class="meter-note">ピンの位置：左＝選手会案に近い／右＝オーナー案に近い。白い帯が妥結ゾーン。</p>
+    </div>
+
+    <div class="panel" id="eventPanel">
+      <div id="eventArea"></div>
+      <div id="resultArea"></div>
+    </div>
+
+    <div class="panel">
+      <h2>交渉ログ</h2>
+      <ul class="log" id="logList"><li>まだ記録はない。</li></ul>
+    </div>
+  </section>
+
+  <!-- ENDING -->
+  <section id="ending" class="hidden">
+    <div class="hero">
+      <p class="kicker">FINAL RESULT</p>
+      <h1 style="font-size:24px" id="endTitle">妥結</h1>
+      <p id="endLead"></p>
+    </div>
+    <div class="panel center">
+      <p style="margin:0;font-size:13px;font-weight:700;color:var(--muted)">COMMISSIONER RANK</p>
+      <div class="big-rank" id="endRank">S</div>
+      <p id="endSummary" style="font-size:14.5px;margin:6px 0 0"></p>
+    </div>
+    <div class="panel" id="endTermsPanel">
+      <h2>合意内容</h2>
+      <ul class="terms" id="endTerms"></ul>
+    </div>
+    <div class="panel">
+      <h2>最終情勢</h2>
+      <div id="endMeters"></div>
+      <button class="secondary" id="restartBtn">もう一度、12月からやり直す</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* ============ STATE ============ */
+var S;
+function freshState(){
+  return {
+    week:1, progress:15, owner:72, player:78, fan:18, trust:62,
+    issues:{ cap:80, min:28, rev:74, draft:70, tax:64 },
+    log:[], over:false, settledWeek:null
+  };
+}
+var ISSUE_DEFS=[
+  {key:"cap", name:"サラリーキャップ", left:"キャップなし（現行維持）", right:"上限 約2億5820万ドル／下限 約1億8020万ドル（2028年〜）"},
+  {key:"min", name:"最低年俸", left:"大幅引き上げ（若手に手厚く）", right:"小幅引き上げに抑制"},
+  {key:"rev", name:"収益の分け方", left:"選手側の取り分を拡大", right:"現行比率を維持"},
+  {key:"draft", name:"国際ドラフト", left:"導入反対（自由契約を守る）", right:"導入（契約金を均一化）"},
+  {key:"tax", name:"贅沢税（課徴金）", left:"上限を引き上げて緩和", right:"上限を厳しくして格差是正"}
+];
+var WEEK_DATES=["12月2日","12月9日","12月16日","12月23日","12月30日","1月6日","1月13日","1月20日","1月27日","2月3日","2月10日","2月17日","2月24日","3月3日","3月10日","3月17日","3月24日","3月31日","4月7日","4月14日"];
+
+/* ============ EVENTS ============ */
+/* fx: progress, owner, player, fan, trust, issues{key:delta}  (issue + = オーナー寄り) */
+var EVENTS=[
+{ title:"ロックアウト開始宣言", body:"<p>旧協定が失効した午前0時、オーナー側はロックアウトを宣言した。FA市場は凍結、球団施設は閉鎖、佐藤輝明ら移籍組の手続きも止まった。記者会見の場で、あなたは両陣営に何を語る？</p>",
+  choices:[
+    {tag:"記者会見", label:"「開幕に間に合わせる。それが全員の利益だ」", desc:"中立で前向きな宣言。誰も傷つけないが、具体性はない。", fx:{progress:4,trust:4,fan:-2}, result:"会見は無難に終わった。両陣営とも「コミッショナーは本気らしい」と受け止めたが、具体案なしではここから先は進まない。"},
+    {tag:"強硬", label:"「キャップなきリーグに未来はない」とオーナー寄りに踏み込む", desc:"オーナー側は歓迎。選手会は即座に反発声明を出す。", fx:{progress:1,owner:8,player:-10,trust:-4,issues:{cap:6}}, result:"選手会が「コミッショナーは中立ではない」と抗議文を出した。オーナー側の結束は固まったが、選手会との距離が開いた。"},
+    {tag:"根回し", label:"会見は短く切り上げ、夜に両陣営の実務者を個別に呼ぶ", desc:"目立たないが、腹の内を探れる。", fx:{progress:6,trust:2,player:2,owner:2}, result:"実務者レベルでは「落としどころはある」という感触を得た。表の対立と裏の本音は違う。それが分かっただけでも収穫だ。"}
+  ]},
+{ title:"行き場を失ったFA選手たち", body:"<p>契約未定のFA選手は200人超。行き先が決まらないまま自主トレを続ける選手たちの不安が、SNSを通じてファンにも伝わり始めた。</p><div class='quote'><b>FA選手の投稿</b>「行き先も決まらず、球団施設も使えない。野球がしたいだけなのに」</div>",
+  choices:[
+    {tag:"特例措置", label:"FA選手に限り、球団施設の利用を認める特例を出す", desc:"選手側の不安を和らげる。オーナー側の一部は「圧力を弱めるな」と不満。", fx:{progress:5,player:8,owner:-4,fan:-5,trust:3}, result:"選手会から感謝の連絡が来た。「話せる相手だ」という空気が少し生まれた。オーナー側の強硬派は渋い顔だが、大勢は静観している。"},
+    {tag:"原則維持", label:"「ルールはルール。合意まで全面凍結」と突っぱねる", desc:"オーナー側の方針通り。選手の不満は募る。", fx:{progress:0,owner:5,player:-9,fan:6}, result:"選手のSNS投稿がさらに増え、ファンの同情は選手側に傾いた。交渉の空気は冷えた。"},
+    {tag:"世論喚起", label:"FA選手の自主トレを取材公開し「止まっている現実」を見せる", desc:"両陣営に「世間は見ている」と圧をかける。", fx:{progress:4,fan:-3,trust:2,owner:-2,player:-2}, result:"映像は大きく拡散された。両陣営とも「自分たちが悪者に見える」ことを意識し始めた。じわじわ効く一手だ。"}
+  ]},
+{ title:"オーナー陣営、早くも亀裂", body:"<p>ドジャースやヤンキース級の金満球団は「キャップなんて不要」と公然と不満。一方、小規模市場の球団は「上限と下限のセットが生命線」と譲らない。オーナー会議が紛糾したという情報が入った。</p>",
+  choices:[
+    {tag:"仲裁", label:"金満球団には「下限設定で小規模球団の戦力が底上げされればリーグ全体が儲かる」と説く", desc:"全体の利益でまとめる王道。時間がかかる。", fx:{progress:6,owner:6,trust:3}, result:"金満球団のオーナーが「一理ある」と頷いた。オーナー陣営が「リーグ全体で勝つ」という言葉でまとまり始めた。"},
+    {tag:"分断利用", label:"小規模球団とだけ先に条件を詰め、金満球団を孤立させる", desc:"早いが、後でしこりが残る。", fx:{progress:7,owner:-7,trust:-3,issues:{cap:5}}, result:"小規模球団連合とは話が進んだが、金満球団が「勝手に決めるな」と硬化した。オーナー結束にヒビが入った音がした。"},
+    {tag:"静観", label:"オーナー内部の問題には口を出さない", desc:"安全だが、時間だけが過ぎる。", fx:{progress:1,owner:-3,fan:3}, result:"会議は物別れに終わったという報道だけが流れた。ファンは「何も進んでない」と感じ始めている。"}
+  ]},
+{ title:"選手会、結束の集会", body:"<p>選手会が全選手対象のオンライン集会を開いた。執行部は「キャップだけは絶対に呑まない。歴史が証明している」と呼びかけ、若手選手からも賛同の声が上がったと伝わってきた。</p>",
+  choices:[
+    {tag:"直接対話", label:"集会の翌日、選手会執行部に「キャップ以外で何なら呑める？」と率直に聞く", desc:"本丸を避けて、妥結可能ゾーンを探る。", fx:{progress:7,player:4,trust:3}, result:"「最低年俸と年俸調停の改善なら話はできる」。初めて具体的な“呑めるもの”リストが出てきた。これは大きい。"},
+    {tag:"揺さぶり", label:"「若手の最低年俸を先に合意しないか」と部分合意を持ちかける", desc:"小さな合意で雪解けを狙う。", fx:{progress:6,player:3,issues:{min:-6}}, result:"選手会は「部分合意は本丸への圧力に使われる」と警戒しつつも、検討自体は拒否しなかった。扉が少し開いた。"},
+    {tag:"圧力", label:"「強硬姿勢はファンを敵に回す」とメディア経由で警告する", desc:"選手会の反発は必至。", fx:{progress:0,player:-8,fan:4,trust:-3}, result:"選手会は「脅しには屈しない」と声明。かえって結束が固まってしまった。言い方の問題だったかもしれない。"}
+  ]},
+{ title:"内部資料がリークされた", body:"<p>オーナー側の内部試算――「キャップ導入で球団価値は平均2割上がる」――がメディアに漏れた。選手会は「やはり選手の給料を抑えて自分たちが儲けるためだ」と激怒している。</p>",
+  choices:[
+    {tag:"火消し", label:"両陣営に「リーク合戦は即時停止」を通達し、調査より交渉再開を優先する", desc:"感情より前進を選ぶ。", fx:{progress:4,trust:4,player:2,owner:2}, result:"両陣営とも通達を受け入れた。「大人の対応だった」とメディアの論調も落ち着いた。"},
+    {tag:"情報公開", label:"逆に、リーグ収益の全体像を公式に公開してしまう", desc:"数字を全部テーブルに出す大勝負。", fx:{progress:8,trust:-2,fan:-4,issues:{rev:-5}}, result:"公開された数字にファンも驚いたが、「隠し事なし」の姿勢は両陣営の実務者に響いた。収益分配の議論が一気に具体化した。"},
+    {tag:"放置", label:"「報道にはコメントしない」で通す", desc:"嵐が過ぎるのを待つ。", fx:{progress:-2,player:-4,fan:5}, result:"選手会の不信感は深まり、ファンの怒りも選手側に同情する形で増えた。沈黙は悪手だった。"}
+  ]},
+{ title:"ファンの署名、50万人突破", body:"<p>「開幕を奪うな」というファンのオンライン署名が50万人を突破。球場前での抗議も始まった。スポンサー企業からも「長期化すれば契約を見直す」という声が届き始めた。</p>",
+  choices:[
+    {tag:"世論喚起", label:"署名の代表者を招き、両陣営の前で声を届けてもらう", desc:"ファンの顔を見せる。両陣営には重い圧になる。", fx:{progress:7,fan:-8,owner:-2,player:-2,trust:3}, result:"静まり返る会議室。「給料の話より、まず野球を」という一言が両陣営の胸に刺さった。空気が変わった。"},
+    {tag:"記者会見", label:"「開幕は守る」とだけ宣言し、詳細は伏せる", desc:"安心材料にはなるが、根拠がないと逆効果。", fx:{progress:2,fan:-3,trust:-2}, result:"一時的には落ち着いたが、「具体策は？」という追及が強まった。宣言だけでは持たない。"},
+    {tag:"スポンサー利用", label:"スポンサーの懸念を両陣営にそのまま伝え「金の切れ目」を意識させる", desc:"ビジネスとしての現実を突きつける。", fx:{progress:6,owner:3,player:3,fan:2}, result:"両陣営とも「スポンサー離れは困る」では一致した。利害が一致する場所が、交渉の突破口になる。"}
+  ]},
+{ title:"本丸：サラリーキャップ集中審議", body:"<p>いよいよ最大の争点に向き合う週が来た。オーナー案は上限 約2億5820万ドル／下限 約1億8020万ドル（2028年導入）。選手会は「キャップという言葉自体、交渉のテーブルに載せるな」の一点張りだ。</p>",
+  choices:[
+    {tag:"新提案", label:"「上限ではなく“下限の義務化＋贅沢税の強化”でどうだ」と代替案を出す", desc:"キャップの看板を外し、実質の格差是正を狙う。", fx:{progress:10,owner:3,player:5,trust:3,issues:{cap:-14,tax:6}}, result:"両陣営の実務者が身を乗り出した。「キャップと呼ばなければ検討できる」――選手会側から初めてそんな言葉が出た。落としどころが見えた。"},
+    {tag:"正面突破", label:"オーナー案をそのまま正式提案として選手会に渡す", desc:"オーナー側への忠誠は示せるが、決裂リスクが高い。", fx:{progress:-3,owner:7,player:-12,issues:{cap:8}}, result:"選手会は受け取りを拒否し、交渉はその日で打ち切られた。テーブルに戻すだけで数日かかりそうだ。"},
+    {tag:"先送り", label:"キャップは最後に回し、他の争点から合意を積み上げる", desc:"安全策。ただし時間は有限だ。", fx:{progress:5,player:2,owner:-3}, result:"他の争点の議論は進んだが、誰もが分かっている。本丸を避け続けることはできない。"}
+  ]},
+{ title:"若手の声：最低年俸とマイナー待遇", body:"<p>メジャーの最低年俸の引き上げ幅が争点化。若手選手たちが「夢はあるが生活はギリギリ」と訴え、マイナーリーガーの待遇問題も一緒に注目を集めている。</p>",
+  choices:[
+    {tag:"譲歩促進", label:"オーナー側に最低年俸の大幅引き上げを呑ませる代わりに、年俸調停のルール見直しを選手会に求める", desc:"ギブ＆テイクの交換条件。", fx:{progress:8,owner:-3,player:7,issues:{min:-12}}, result:"「それなら検討できる」。両陣営から同じ言葉が返ってきた。取引の形ができると、交渉は一気に動き出す。"},
+    {tag:"選手寄り", label:"最低年俸の引き上げを最優先で合意を取りに行く", desc:"選手会の信頼は得られる。オーナー側の財布は痛む。", fx:{progress:6,player:8,owner:-6,issues:{min:-10}}, result:"若手選手たちから歓迎の声が上がり、選手会の態度が柔らかくなった。ただしオーナー側には「次は何を出させるんだ」という警戒が残った。"},
+    {tag:"コスト提示", label:"「引き上げ分の原資はどこから？」と両陣営に試算を求める", desc:"冷静だが遅い。", fx:{progress:3,trust:2}, result:"試算待ちで週が終わった。数字が出そろえば議論は進むはずだが、時計の針も進んでいる。"}
+  ]},
+{ title:"収益分配：50:50は実現するか", body:"<p>リーグ収益を労使でどう分けるか。選手会は「球団価値ばかり上がり、選手への還元が追いついていない」と主張。オーナー側は「施設投資や借入のリスクは我々が負っている」と譲らない。</p>",
+  choices:[
+    {tag:"新提案", label:"収益連動型の最低年俸スライド制を提案する", desc:"儲かった年は選手にも回る仕組みで両者をなだめる。", fx:{progress:8,owner:2,player:4,trust:2,issues:{rev:-10}}, result:"「固定比率で殴り合うより賢い」という評価が両陣営の実務者から出た。数字の詰めは残るが、方向性では一致した。"},
+    {tag:"情報公開", label:"第三者の監査機関を入れて収益の定義を共通化する", desc:"「収益」の定義が違うままでは永遠に平行線だ。", fx:{progress:6,trust:4}, result:"監査の受け入れで合意。地味だが、これは交渉の土台そのものを作る仕事だ。今後の議論の速度が上がる。"},
+    {tag:"現状維持", label:"収益分配は現行維持で妥結するよう両方を説得する", desc:"オーナー側は歓迎、選手会は不満。", fx:{progress:2,owner:5,player:-7,issues:{rev:8}}, result:"選手会は「結局オーナーの言いなりか」と失望した。オーナー側だけが笑う合意は、長くは持たない。"}
+  ]},
+{ title:"国際ドラフト導入問題", body:"<p>中南米などの国際アマチュア選手をドラフト制にする案が争点に。オーナー側は「契約金の高騰と不正を防げる」、選手会と現地の選手たちは「自由な交渉と夢の道が狭まる」と反対。日本を含む国際市場にも影響する話だ。</p>",
+  choices:[
+    {tag:"修正案", label:"「導入するが上位指名の契約金は現行水準を保証」という修正案を出す", desc:"制度と夢の両立を狙う。", fx:{progress:7,owner:2,player:4,issues:{draft:-10}}, result:"選手会は「保証が文書化されるなら」と前向きな検討に入った。現地からも安堵の声が届いた。"},
+    {tag:"導入推進", label:"オーナー案通り、国際ドラフト導入を押し切る", desc:"オーナー側の得点。選手会は反発。", fx:{progress:1,owner:6,player:-8,issues:{draft:9}}, result:"中南米の選手育成現場から抗議が相次ぎ、国際世論も味方につけられなかった。選手会の反発も強い。"},
+    {tag:"分離", label:"国際ドラフトだけ切り離し、次回協定で再協議とする", desc:"今は開幕が先決。火種は残る。", fx:{progress:6,trust:2,owner:-2,player:2}, result:"両陣営とも「それでいい」と頷いた。全部を一度に解決しようとしない勇気が、今は正解に近い。"}
+  ]},
+{ title:"贅沢税のライン攻防", body:"<p>年俸総額が一定ラインを超えた球団に課される贅沢税（課徴金）。ラインを上げれば金満球団は補強しやすく、下げれば格差是正になる。キャップ代替策の本命として注目されている。</p>",
+  choices:[
+    {tag:"新提案", label:"ラインを段階的に上げ、超過税率も累進化する案を出す", desc:"補強の自由と是正の両取り。", fx:{progress:8,owner:4,player:4,issues:{tax:-8}}, result:"金満球団も小規模球団も「これなら呑める」という珍しい一致を見た。キャップ問題の出口が、ここから開くかもしれない。"},
+    {tag:"厳格化", label:"ライン据え置き＋税率アップで格差是正を優先する", desc:"小規模球団は歓迎、金満球団は猛反発。", fx:{progress:3,owner:-5,player:3,issues:{tax:10}}, result:"金満球団オーナーが「事実上のキャップだ」と机を叩いたという。オーナー内部の対立が再燃した。"},
+    {tag:"緩和", label:"ラインを大幅に上げて補強競争を解禁する", desc:"選手の給料は上がる。格差は広がる。", fx:{progress:4,player:6,owner:-3,issues:{tax:-14}}, result:"選手会は歓迎したが、小規模球団が「これでは戦えない」と悲鳴を上げた。バランスを欠いた合意は別の火種になる。"}
+  ]},
+{ title:"キャンプインの期限が迫る", body:"<p>2月中旬、例年ならキャンプが始まる時期だ。バッテリー組の集合日を過ぎ、調整の遅れを心配する声が現場から上がる。これ以上遅れれば、開幕しても選手のコンディションが整わない。</p><div class='quote'><b>あるベテラン投手</b>「ブルペンに入れない日が続くと、肩の作り直しに時間がかかる。開幕の質に関わる問題だ」</div>",
+  choices:[
+    {tag:"期限設定", label:"「あと2週間で決めなければ開幕延期を発表する」と両陣営に期限を切る", desc:"自分も逃げられなくなる、背水の陣。", fx:{progress:7,trust:-2,owner:2,player:2,fan:-3}, result:"両陣営の交渉スケジュールが一気に詰まった。期限は人を動かす。ただし、約束した以上、あなた自身も結果を出さなければならない。"},
+    {tag:"現場配慮", label:"合意前でも自主キャンプの施設・医療サポートだけ先行解禁する", desc:"選手のコンディションを守る現実策。", fx:{progress:5,player:6,fan:-4,owner:-2}, result:"現場から感謝の声が相次いだ。選手会の交渉担当者も「現場を分かっている」と態度を軟化させた。"},
+    {tag:"強硬", label:"「調整不足は自己責任」と冷たく突き放す", desc:"誰も得しないが、圧にはなる…はずだった。", fx:{progress:-2,player:-7,fan:6,trust:-4}, result:"発言が切り取られて拡散され、大炎上。火消しに追われて貴重な数日を失った。"}
+  ]},
+{ title:"スター選手の爆弾発言", body:"<p>リーグを代表するスター選手がインタビューで爆弾発言。「キャップを呑むくらいなら、シーズンがなくなってもいい」。この発言が全米のニュースになり、交渉の空気が一気に凍りついた。</p>",
+  choices:[
+    {tag:"直接対話", label:"その選手に直接会いに行き「あなたの言葉で若手の仕事が消える」と説く", desc:"コミッショナーが選手個人と向き合う異例の行動。", fx:{progress:6,player:5,trust:4,fan:-3}, result:"選手は後日「感情的になった。開幕したい気持ちは同じだ」と修正コメントを出した。選手会執行部も「助かった」という顔をしていた。"},
+    {tag:"執行部経由", label:"選手会執行部に「選手の統制」を正式に申し入れる", desc:"正規ルート。相手のメンツは潰れる。", fx:{progress:2,player:-5,owner:3}, result:"執行部は「表現の自由だ」とかわした。表向きは平行線だが、裏では発言選手に注意が入ったらしい。"},
+    {tag:"利用", label:"発言を逆手に取り「このままでは本当にシーズンが消える」と両陣営を脅す", desc:"危機感の共有は最強の接着剤。", fx:{progress:7,owner:2,player:-2,fan:3}, result:"両陣営とも「シーズン消滅だけは」という一点で足並みが揃った。荒療治だが効いた。"}
+  ]},
+{ title:"オーナー投票で造反の動き", body:"<p>妥結にはオーナー側の承認投票が必要だが、強硬派の数球団が「譲歩しすぎだ」と造反の動きを見せている。このままでは、まとまった合意がオーナー投票で否決されかねない。</p>",
+  choices:[
+    {tag:"根回し", label:"造反組のオーナーを1人ずつ訪ね、個別の懸念を聞いて回る", desc:"地味で時間のかかる王道。", fx:{progress:6,owner:8,trust:3}, result:"懸念の多くは「地元ファンへの説明」だった。説明材料を用意すると約束し、造反の熱は冷めた。根回しは裏切らない。"},
+    {tag:"世論喚起", label:"「一部の球団が開幕を人質にしている」という構図をメディアに匂わせる", desc:"効くが、バレれば信頼を失う。", fx:{progress:5,owner:-6,trust:-4,fan:-2}, result:"造反組は世論を気にして沈黙した。ただし、誰がリークしたか、オーナー側は疑いの目を向けている。"},
+    {tag:"説得", label:"全オーナーを集め「否決＝シーズン消滅の責任は全員で負う」と演説する", desc:"覚悟を見せる場。", fx:{progress:5,owner:4,trust:2}, result:"拍手は起きなかったが、反対の声も上がらなかった。沈黙は、事実上の了承に近い。"}
+  ]},
+{ title:"最終提案の叩き台ができた", body:"<p>実務者レベルで、ようやく「最終提案の叩き台」がまとまった。キャップの看板は外し、下限義務＋贅沢税の累進化＋最低年俸の大幅アップ＋収益連動スライドを束ねたパッケージ案だ。あとは両陣営トップの決断だけだ。</p>",
+  choices:[
+    {tag:"一括提案", label:"パッケージ全体を「呑むか、開幕を捨てるか」で両トップに突きつける", desc:"最後の勝負。", fx:{progress:11,trust:2,owner:2,player:2}, result:"長い沈黙のあと、両トップとも「持ち帰って検討する」と言った。拒否ではなかった。それが何よりの前進だ。"},
+    {tag:"段階合意", label:"合意済みの部分から先に署名し、残りを最終週に回す", desc:"確実だが、最後の詰めで崩れるリスク。", fx:{progress:8,player:2,owner:2}, result:"部分署名が完了し、後戻りできない地点を過ぎた。残る争点はあとわずかだ。"},
+    {tag:"慎重", label:"叩き台をさらに1週間、実務者で磨き上げる", desc:"完成度は上がる。時間はなくなる。", fx:{progress:4,trust:2,fan:4}, result:"案は良くなった。だがファンの苛立ちは増し、開幕までの残り時間は目に見えて減っている。"}
+  ]},
+{ title:"運命の最終週", body:"<p>開幕予定日まであと1週間を切った。合意できなければ、開幕延期の発表は避けられない。両陣営のトップが同じテーブルにつく、最後の交渉が始まる。</p>",
+  choices:[
+    {tag:"徹夜交渉", label:"決まるまで部屋を出ない「缶詰め交渉」を宣言する", desc:"体力と精神力の勝負。コミッショナーの真価が問われる。", fx:{progress:12,trust:3,fan:-3}, result:"36時間の交渉の末、残っていた細部の数字が次々に埋まっていった。部屋の空気が、対立から「終わらせる」へ変わった。"},
+    {tag:"最後の譲歩案", label:"自分の名前で最終仲裁案を出し、両方に受け入れを迫る", desc:"外せばコミッショナーの威信は地に落ちる。", fx:{progress:10,owner:-2,player:-2,trust:-2}, result:"両陣営とも不満を口にしながら、仲裁案の検討に入った。「両方が少しずつ不満」――それこそが妥結の形だ。"},
+    {tag:"延期準備", label:"開幕延期の発表文を準備しながら交渉を続ける", desc:"最悪に備える現実主義。", fx:{progress:5,fan:5}, result:"延期準備の情報が漏れ、ファンは落胆した。だが、その落胆の声が最後の圧力になるかもしれない。"}
+  ]},
+/* overtime */
+{ title:"開幕延期が決まった", body:"<p>3月24日の開幕は延期となった。すでに失われたものは大きい。それでも、シーズンそのものを守る戦いは続く。試合数をどこまで守れるかが勝負だ。</p>",
+  choices:[
+    {tag:"総力戦", label:"両陣営に毎日交渉テーブルにつくよう要請する", desc:"もはや週単位では間に合わない。", fx:{progress:11,fan:-2,trust:2}, result:"毎日の交渉で細部が潰れていく。失われた試合は戻らないが、残りを守る戦いには勢いが出てきた。"},
+    {tag:"世論喚起", label:"延期の責任を問う世論を背景に、大幅譲歩を迫る", desc:"両陣営とも世論には弱い。", fx:{progress:9,owner:-3,player:-3,fan:-4}, result:"「これ以上失うな」という声が両陣営を動かした。不名誉な妥結圧力だが、今は結果が全てだ。"},
+    {tag:"再構築", label:"パッケージ案を作り直し、争点を2つに絞る", desc:"捨てる勇気。", fx:{progress:8,trust:2}, result:"絞り込んだことで議論が加速した。捨てた争点は次回協定への宿題だ。"}
+  ]},
+{ title:"短縮シーズンの設計", body:"<p>試合数の削減は避けられない情勢だ。何試合守れるかで、選手の年俸（試合数比例の減額問題）と球団収益が大きく変わる。両陣営の利害が再び衝突している。</p>",
+  choices:[
+    {tag:"公平案", label:"年俸の減額率と球団の損失負担を連動させる案を出す", desc:"痛み分けの設計。", fx:{progress:9,owner:2,player:2,trust:2}, result:"「痛みを分かち合う」という原則で両陣営が頷いた。細部は残るが、大きな山は越えた。"},
+    {tag:"選手保護", label:"選手の年俸は満額保証を優先する", desc:"選手会は歓迎。オーナー側は財布が厳しい。", fx:{progress:6,player:7,owner:-6}, result:"選手会は大きく頷いたが、オーナー側の小規模球団が資金繰りの懸念を表明した。"},
+    {tag:"球団保護", label:"年俸は試合数比例の減額を認める", desc:"オーナー側は歓迎。選手会は猛反発。", fx:{progress:5,owner:6,player:-7}, result:"選手会は「一方的な不利益変更だ」と反発。テーブルは荒れたが、数字の議論自体は前に進んだ。"}
+  ]},
+{ title:"ファンの怒りは限界に近い", body:"<p>チケット払い戻しを求める声、スポンサーの撤退検討、地元経済への打撃――。開幕延期の代償が次々に表面化している。「シーズン消滅」という言葉が、現実味を持って語られ始めた。</p>",
+  choices:[
+    {tag:"最後通告", label:"両トップに「今週決めなければ、自分は辞任し全経緯を公表する」と通告する", desc:"自分の首を賭けた最終手段。", fx:{progress:11,trust:-3,owner:2,player:2,fan:-3}, result:"両トップの顔色が変わった。コミッショナーの辞任と経緯公表は、両陣営にとっても悪夢だ。交渉は最終局面に入った。"},
+    {tag:"記者会見", label:"会見で「あと一歩まで来ている」と進捗を明かす", desc:"希望を見せて世論を繋ぎ止める。", fx:{progress:7,fan:-6,trust:2}, result:"ファンの間に「もう少し待とう」という空気が生まれた。その猶予が、交渉を前に進める最後の燃料になる。"},
+    {tag:"個別説得", label:"両陣営の若手・ベテラン代表と個別に会い、現場の声をトップに届ける", desc:"現場の切実さはトップを動かす。", fx:{progress:8,player:3,owner:2}, result:"現場の声の束は、トップたちの机の上で静かに効いた。「決めよう」という言葉が、ついにトップの口から出た。"}
+  ]},
+{ title:"本当に最後のテーブル", body:"<p>これ以上の延期は、シーズンの消滅を意味する。両陣営のトップ、実務者、そしてあなたが、最後のテーブルについた。ペンは、もうテーブルの上にある。</p>",
+  choices:[
+    {tag:"総力戦", label:"全争点を束ねた最終文書を読み上げ、署名を求める", desc:"ここが正念場だ。", fx:{progress:12,trust:2}, result:"長い、長い沈黙。そして――ペンの音が、部屋に響いた。"},
+    {tag:"個別撃破", label:"残った反対派を1人ずつ説得して回る", desc:"最後の根回し。", fx:{progress:10,owner:3,player:3}, result:"反対派が1人、また1人と頷いていく。多数派工作は、静かに完成した。"},
+    {tag:"神頼み", label:"両トップの直接会談に委ね、自分は部屋を出る", desc:"最後は当事者同士の決断だ。", fx:{progress:8,fan:-2}, result:"ドアの向こうで何が話されたかは分からない。だが、出てきた2人の表情は、来たときと違っていた。"}
+  ]}
+];
+
+/* ============ EXTRA 4TH CHOICES (全20週に追加) ============ */
+var EXTRA_CHOICES=[
+  {tag:"直接発信", label:"会見とは別に、自分の言葉でファンへ直接メッセージを出す", desc:"飾らない言葉で現状と決意を伝える。両陣営への牽制にもなる。", fx:{progress:3,fan:-6,trust:1,player:1,owner:1}, result:"「少なくともコミッショナーは逃げていない」という受け止めが広がった。派手さはないが、ファンの不信感は少しだけ和らいだ。"},
+  {tag:"緊急支援", label:"行き場のないFA選手向けに、合同自主トレの場とトレーナーを用意する", desc:"施設は球団のものを使わず、リーグ主催で場所を確保する抜け道。", fx:{progress:5,player:5,fan:-4,owner:-3,trust:2}, result:"「施設は使えないはずでは」という声も出たが、選手たちの表情は明らかに変わった。行き場があるだけで、不安はだいぶ違う。"},
+  {tag:"数字で説得", label:"格差が広がった場合のリーグ収益シミュレーションを全オーナーに配る", desc:"感情論ではなく、10年後の数字で語る。", fx:{progress:5,owner:4,trust:2}, result:"金満球団のオーナーも数字の前では黙った。「儲かるなら考えてもいい」――その一言を引き出せたのは大きい。"},
+  {tag:"若手に接触", label:"ベテラン執行部を通さず、若手選手の代表から本音を聞く", desc:"執行部の建前と、若手の本音は違うかもしれない。", fx:{progress:5,player:2,trust:1,issues:{min:-4}}, result:"若手の本音は「キャップより先に、まず生活を安定させたい」だった。執行部が表に出さない優先順位が見えてきた。"},
+  {tag:"真意確認", label:"試算を作った実務者を呼び、数字の前提を直接確かめる", desc:"漏れた数字が本気の計画なのか、ただの検討資料なのかを見極める。", fx:{progress:5,trust:3,owner:1,player:1}, result:"試算はあくまで「最悪ケースの検討資料」だった。その事実を両陣営に伝えたことで、怒りの温度が少し下がった。"},
+  {tag:"ガス抜き", label:"球場をファン向けイベントに無料開放し、溜まった不満の吐き出し口を作る", desc:"野球がなくても、球場に集まれる場所は残す。", fx:{progress:3,fan:-9,trust:2,owner:-1}, result:"球場に集まったファンの声は怒り一色ではなかった。「待ってるから、ちゃんと決めてくれ」――その言葉が両陣営にも届いた。"},
+  {tag:"段階導入", label:"「2028年は試行期間として下限だけ先に義務化」で段階導入を提案する", desc:"上限は後回し。まず格差の下側だけ塞ぐ現実案。", fx:{progress:8,owner:1,player:3,issues:{cap:-8,tax:3}}, result:"選手会は「下限だけならキャップとは呼ばない」と言い、オーナー側も「第一歩としては悪くない」と応じた。全面対決が、段階論に変わった。"},
+  {tag:"現場の声", label:"マイナーリーガーの代表も交渉の場に招き、生活実態を語ってもらう", desc:"数字の議論に、現場の顔を持ち込む。", fx:{progress:6,player:6,fan:-3,owner:-2,issues:{min:-8}}, result:"「月給だけでは家賃が払えない」という生の声に、オーナー側の実務者も言葉を失った。最低年俸の議論の重みが変わった。"},
+  {tag:"共通利益", label:"収益の一部をチケット値下げと球場体験の改善に回す案を出す", desc:"労使どちらでもない「ファンの取り分」を作り、共通の目標にする。", fx:{progress:6,fan:-5,owner:-2,player:-2,trust:3}, result:"両陣営とも「ファンが喜ぶなら」という一点では反対しなかった。殴り合いのテーブルに、初めて共通の話題ができた。"},
+  {tag:"現地の声", label:"中南米の育成現場の声を収めた映像を両陣営に見せる", desc:"制度論の前に、そこで育つ子どもたちの現実を見せる。", fx:{progress:6,player:3,owner:1,trust:2,issues:{draft:-6}}, result:"映像のあと、会議室はしばらく静かだった。「制度は必要だが、やり方を間違えるな」――オーナー側からもそんな声が出た。"},
+  {tag:"使い道指定", label:"贅沢税で集めた金を、小規模球団の補強資金に回すルールを追加する", desc:"払う側にも「何に使われるか」が見えれば、反発は和らぐ。", fx:{progress:7,owner:3,player:2,issues:{tax:4}}, result:"小規模球団は大歓迎、金満球団も「補強に使われるなら」と渋々頷いた。税の意味が「罰金」から「再分配」に変わった。"},
+  {tag:"日程先行発表", label:"キャンプの日程だけ先に発表し、両陣営に後戻りできない空気を作る", desc:"日程が世に出れば、破る側が悪者になる。", fx:{progress:6,fan:-4,trust:-1,owner:1,player:1}, result:"日程発表にファンは湧いた。その分、両陣営にかかる「間に合わせろ」という圧は跳ね上がった。賭けだが、今は圧が必要だ。"},
+  {tag:"共同声明", label:"その選手・選手会・球団の三者で共同声明文を一緒に作る", desc:"謝罪でも反論でもなく「開幕を目指す」で揃える。", fx:{progress:6,player:3,fan:-4,trust:2}, result:"共同声明は短く、でも効いた。「対立していても、開幕したい気持ちは同じ」――その一行がニュースの見出しになった。"},
+  {tag:"個別配慮", label:"造反組の球団にだけ、地元向けの説明支援と日程面の配慮を約束する", desc:"大義名分ではなく、その球団が地元で困ることを先に潰す。", fx:{progress:5,owner:5,trust:-1}, result:"造反組の言い分は、実は「地元に説明できない」が大半だった。その不安が消えると、造反の看板は静かに下ろされた。"},
+  {tag:"中間報告", label:"叩き台の骨子だけファンに先行公開し、後戻りできない空気を作る", desc:"両トップが「やっぱり嫌だ」と言い出しにくくなる。", fx:{progress:5,fan:-5,owner:-2,player:-2,trust:1}, result:"骨子の公開にファンは安堵した。両トップは「世間はもう合意したものとして見ている」と悟り、後戻りの道が細くなった。"},
+  {tag:"腹を割る", label:"公式会議をやめ、両トップと3人だけの夕食で本音を聞く", desc:"記録なし、実務者なし。最後は人間同士の話だ。", fx:{progress:9,owner:2,player:2,trust:3}, result:"酒の席で初めて「本当はここまでなら呑める」という数字が出た。公式のテーブルでは永遠に出なかった数字だ。"},
+  {tag:"声を届ける", label:"開幕を待ちわびる選手とファンの声を集めた映像を公開する", desc:"延期の代償を、数字ではなく顔と声で見せる。", fx:{progress:6,fan:-6,owner:1,player:1}, result:"映像は静かに、でも確実に効いた。「これ以上、待たせられない」――両陣営の交渉ペースが目に見えて上がった。"},
+  {tag:"早合意ボーナス", label:"早く合意するほど残せる試合数が増える仕組みを明示する", desc:"1週決断が早ければ、その分だけシーズンが長くなる設計を見せる。", fx:{progress:6,trust:2,owner:1,player:1}, result:"「来週決めれば、あと何試合守れる」という数字が、両陣営の背中を押した。時間の値段が見えると、人は動く。"},
+  {tag:"直接対話", label:"球団の地元を回り、ファンと直接対話するツアーに出る", desc:"本部に閉じこもらず、怒りの現場に自分から行く。", fx:{progress:6,fan:-8,trust:3}, result:"怒声も飛んだ。でも最後は「頼んだぞ」で終わる街が多かった。その声の束を、両陣営のトップにもそのまま届けた。"},
+  {tag:"歴史を持ち出す", label:"過去にシーズンが消えた年の記録を読み上げ「同じ過ちを繰り返すか」と問う", desc:"数字でも利害でもなく、歴史と名誉で問う最後の一手。", fx:{progress:10,trust:3,fan:-2}, result:"誰も反論しなかった。消えたシーズンの記録は、そこにいる全員の名前と並んで残る――その重さが、最後の背中を押した。"}
+];
+for(var ei=0;ei<EVENTS.length&&ei<EXTRA_CHOICES.length;ei++){ EVENTS[ei].choices.push(EXTRA_CHOICES[ei]); }
+
+/* ============ HELPERS ============ */
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)));}
+function $(id){return document.getElementById(id);}
+function zoneBonus(){
+  var b=0;
+  ISSUE_DEFS.forEach(function(d){ var v=S.issues[d.key]; if(v>=38&&v<=62)b+=1; });
+  return b; /* 0..5 */
+}
+function meterHTML(label,val,cls,note,dangerHigh){
+  var danger = dangerHigh ? val>=85 : val<=15;
+  return '<div class="meter"><div class="meter-top"><span class="'+(danger?'danger':'')+'">'+label+'</span><span>'+val+'</span></div>'+
+  '<div class="bar"><i class="'+cls+'" style="width:'+val+'%"></i></div>'+(note?'<div class="meter-note">'+note+'</div>':'')+'</div>';
+}
+function renderMeters(el){
+  el.innerHTML =
+    meterHTML("🤝 合意進捗（100で妥結）",S.progress,"fill-progress","")+
+    meterHTML("🏟️ オーナー側の結束",S.owner,"fill-owner","崩れると合意が投票で否決される")+
+    meterHTML("🧢 選手会の結束",S.player,"fill-player","崩れると選手会が分裂し交渉相手を失う")+
+    meterHTML("🔥 ファンの怒り",S.fan,"fill-fan","100でボイコット運動が本格化",true)+
+    meterHTML("⭐ コミッショナーへの信頼",S.trust,"fill-trust","0になると解任動議");
+}
+function renderIssues(){
+  var html="";
+  ISSUE_DEFS.forEach(function(d){
+    var v=S.issues[d.key]; var ok=(v>=38&&v<=62);
+    html+='<div class="issue"><div class="issue-head"><span>'+d.name+'</span><span class="st '+(ok?'ok':'')+'">'+(ok?'妥結ゾーン内':'まだ距離あり')+'</span></div>'+
+    '<div class="track"><div class="zone"></div><div class="pin" style="left:'+v+'%"></div></div>'+
+    '<div class="issue-ends"><span>選手会：'+d.left+'</span><span>オーナー：'+d.right+'</span></div></div>';
+  });
+  $("issues").innerHTML=html;
+}
+function renderTop(){
+  $("uiWeek").textContent="第"+S.week+"週";
+  var days=Math.max(0,112-(S.week-1)*7);
+  $("uiDays").textContent = S.week<=16 ? ("あと"+days+"日") : "開幕は延期中";
+  $("uiProg").textContent=S.progress+"%";
+  renderMeters($("meters")); renderIssues();
+}
+function renderLog(){
+  if(!S.log.length){$("logList").innerHTML="<li>まだ記録はない。</li>";return;}
+  $("logList").innerHTML=S.log.slice().reverse().map(function(l){return "<li><b>第"+l.week+"週</b> "+l.text+"</li>";}).join("");
+}
+
+/* ============ FLOW ============ */
+function showEvent(){
+  renderTop(); renderLog();
+  var ev=EVENTS[Math.min(S.week-1,EVENTS.length-1)];
+  var html='<span class="week-badge">第'+S.week+'週</span><span class="date-label">2026-27 ／ '+(WEEK_DATES[S.week-1]||"")+(S.week>16?"（開幕延期中）":"")+'</span>'+
+    '<div class="headline">'+ev.title+'</div><div class="event-body">'+ev.body+'</div><div class="choices">';
+  ev.choices.forEach(function(c,i){
+    html+='<button class="choice" data-i="'+i+'"><span class="tag">'+c.tag+'</span><b>'+c.label+'</b><span>'+c.desc+'</span></button>';
+  });
+  html+='</div>';
+  $("eventArea").innerHTML=html; $("resultArea").innerHTML="";
+  var btns=$("eventArea").querySelectorAll(".choice");
+  for(var k=0;k<btns.length;k++){ btns[k].addEventListener("click",function(){ choose(ev,parseInt(this.getAttribute("data-i"),10)); }); }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function deltaChip(label,val,goodWhenUp){
+  if(!val)return "";
+  var up=val>0; var good = up===goodWhenUp;
+  return '<span class="delta '+(good?'up':'down')+'">'+label+' '+(up?'▲':'▼')+Math.abs(val)+'</span>';
+}
+function choose(ev,idx){
+  var c=ev.choices[idx]; var fx=c.fx||{};
+  /* zone bonus: issues in zone make progress easier */
+  var zb=zoneBonus();
+  var progDelta=(fx.progress||0)+(zb>=3?2:0);
+  S.progress=clamp(S.progress+progDelta);
+  S.owner=clamp(S.owner+(fx.owner||0));
+  S.player=clamp(S.player+(fx.player||0));
+  S.fan=clamp(S.fan+(fx.fan||0)+3); /* time makes fans angrier */
+  S.trust=clamp(S.trust+(fx.trust||0));
+  if(fx.issues){ for(var key in fx.issues){ S.issues[key]=clamp(S.issues[key]+fx.issues[key]); } }
+  S.log.push({week:S.week,text:"「"+c.label+"」→ "+c.result});
+  renderTop(); renderLog();
+  var chips=deltaChip("合意進捗",progDelta,true)+deltaChip("オーナー結束",fx.owner||0,true)+deltaChip("選手会結束",fx.player||0,true)+
+    '<span class="delta '+(((fx.fan||0)+3)<=0?'good-down':'bad-up')+'">ファンの怒り '+(((fx.fan||0)+3)>0?'▲':'▼')+Math.abs((fx.fan||0)+3)+'</span>'+
+    deltaChip("信頼",fx.trust||0,true);
+  $("eventArea").innerHTML='<span class="week-badge">第'+S.week+'週</span><span class="date-label">'+(WEEK_DATES[S.week-1]||"")+'</span><div class="headline">'+ev.title+'</div>';
+  var btnLabel, settled=(S.progress>=100);
+  if(settled) btnLabel="結果を見る ― 妥結の瞬間へ";
+  else if(S.fan>=100||S.owner<=0||S.player<=0||S.trust<=0) btnLabel="結果を見る ― 何かが崩れた";
+  else if(S.week>=EVENTS.length) btnLabel="結果を見る ― シーズンの行方";
+  else btnLabel="次の週へ（第"+(S.week+1)+"週）";
+  $("resultArea").innerHTML='<div class="result-box"><h3>結果</h3><p>'+c.result+'</p><div class="deltas">'+chips+'</div>'+
+    (zb>=3?'<p style="font-size:12.5px">✦ 妥結ゾーン内の争点が'+zb+'つあるため、合意進捗にボーナスがついた。</p>':'')+
+    '<button class="primary" id="nextBtn">'+btnLabel+'</button></div>';
+  $("resultArea").classList.remove("flash"); void $("resultArea").offsetWidth; $("resultArea").classList.add("flash");
+  $("nextBtn").addEventListener("click",advance);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function advance(){
+  if(S.progress>=100){ endGame("settled"); return; }
+  if(S.fan>=100){ endGame("boycott"); return; }
+  if(S.owner<=0){ endGame("owner_split"); return; }
+  if(S.player<=0){ endGame("player_split"); return; }
+  if(S.trust<=0){ endGame("fired"); return; }
+  if(S.week>=EVENTS.length){ endGame("cancelled"); return; }
+  S.week++; showEvent();
+}
+
+/* ============ ENDINGS ============ */
+function termText(){
+  var i=S.issues, out=[];
+  out.push(i.cap<=45?"サラリーキャップ：<b>導入見送り</b>。代わりに年俸総額の下限義務を新設し、使わない球団にはペナルティ":(i.cap>=62?"サラリーキャップ：<b>上限・下限つきで導入</b>（選手会が歴史的譲歩）。格差是正を優先した合意":"サラリーキャップ：<b>看板は外し、実質は下限義務＋贅沢税強化</b>で代替。両陣営がメンツを保った落としどころ"));
+  out.push(i.min<=45?"最低年俸：<b>大幅引き上げ</b>。若手・マイナー待遇の改善もセットで合意":(i.min>=62?"最低年俸：<b>小幅引き上げ</b>にとどまった。若手からは不満の声":"最低年俸：<b>段階的な引き上げ</b>で合意。収益連動スライドも組み込まれた"));
+  out.push(i.rev<=45?"収益分配：<b>選手側の取り分を拡大</b>。球団価値の上昇分を選手にも還元する形に":(i.rev>=62?"収益分配：<b>現行比率を維持</b>。オーナー側が守り切った":"収益分配：<b>収益連動型のスライド制</b>を導入し、固定比率の対立を回避"));
+  out.push(i.draft<=45?"国際ドラフト：<b>導入見送り</b>。自由契約の道を残した":(i.draft>=62?"国際ドラフト：<b>導入</b>。ただし上位指名の契約金保証つき":"国際ドラフト：<b>次回協定での再協議</b>とし、今回は結論を先送り"));
+  out.push(i.tax<=45?"贅沢税：<b>ラインを引き上げて緩和</b>。金満球団の補強競争は続く":(i.tax>=62?"贅沢税：<b>ライン厳格化＋税率アップ</b>。格差是正を強めた":"贅沢税：<b>ライン段階引き上げ＋累進税率</b>。キャップ代替策の柱になった"));
+  return out;
+}
+function endGame(kind){
+  S.over=true;
+  $("game").classList.add("hidden"); $("ending").classList.remove("hidden");
+  var rank,title,lead,summary,showTerms=true;
+  if(kind==="settled"){
+    var w=S.week;
+    if(w<=8){rank="S";title="早期妥結！ 162試合フル開催";summary="文句なしの名コミッショナー。キャンプも通常通り行われ、2027年シーズンは162試合フル開催で開幕する。";}
+    else if(w<=12){rank="A";title="妥結！ 162試合開催を死守";summary="キャンプは短縮されたが、レギュラーシーズン162試合は守り切った。開幕は予定通り3月24日だ。";}
+    else if(w<=16){rank="B";title="ギリギリ妥結 ― 開幕に間に合った";summary="開幕直前の滑り込み合意。準備不足の不安は残るが、162試合の看板はなんとか守られた。";}
+    else if(w<=18){rank="C";title="開幕延期の末、妥結";summary="開幕は遅れ、シーズンは短縮された。それでも消滅は免れた。失われた試合の重みは、両陣営が背負っていく。";}
+    else {rank="D";title="大幅短縮でようやく妥結";summary="シーズンは大きく削られたが、消滅だけは回避した。ファンの傷は深く、回復には時間がかかる。";}
+    lead="第"+w+"週、両陣営が新労使協定に署名した。";
+  } else if(kind==="cancelled"){
+    rank="F"; title="シーズン消滅"; lead="最後のテーブルでも合意は生まれなかった。";
+    summary="2027年シーズンは消滅した。FA選手の行き場、球団の収益、ファンの1年――すべてが失われた。交渉の歴史に、最も重い失敗として刻まれる。"; showTerms=false;
+  } else if(kind==="boycott"){
+    rank="F"; title="ファンの怒りが爆発 ― ボイコット本格化"; lead="ファンの怒りが限界を超えた。";
+    summary="観戦ボイコットとスポンサー撤退が本格化し、合意しても失うものの方が大きくなった。野球は、ファンあってのものだった。"; showTerms=false;
+  } else if(kind==="owner_split"){
+    rank="F"; title="オーナー陣営が分裂"; lead="オーナー側の結束が崩壊した。";
+    summary="金満球団と小規模球団の対立が決定的になり、交渉の相手方そのものが割れた。まとめるべき相手がいなくなれば、コミッショナーにできることはない。"; showTerms=false;
+  } else if(kind==="player_split"){
+    rank="F"; title="選手会が分裂"; lead="選手会の結束が崩壊した。";
+    summary="ベテランと若手、スターと控えの利害が衝突し、選手会が割れた。執行部は交渉権を失い、話し合いのテーブル自体が消えた。"; showTerms=false;
+  } else {
+    rank="F"; title="コミッショナー解任"; lead="両陣営からの信頼を失った。";
+    summary="オーナー側・選手会の双方から不信任を突きつけられ、あなたは解任された。後任が交渉を引き継ぐが、開幕への時間はもう残っていない。"; showTerms=false;
+  }
+  $("endRank").textContent=rank; $("endTitle").textContent=title; $("endLead").textContent=lead; $("endSummary").textContent=summary;
+  $("endTermsPanel").style.display=showTerms?"":"none";
+  if(showTerms){ $("endTerms").innerHTML=termText().map(function(t){return "<li>"+t+"</li>";}).join(""); }
+  renderMeters($("endMeters"));
+  window.scrollTo({top:0});
+}
+
+/* ============ WIRE ============ */
+$("startBtn").addEventListener("click",function(){
+  S=freshState();
+  $("intro").classList.add("hidden"); $("ending").classList.add("hidden"); $("game").classList.remove("hidden");
+  showEvent();
+});
+$("restartBtn").addEventListener("click",function(){
+  S=freshState();
+  $("ending").classList.add("hidden"); $("intro").classList.add("hidden"); $("game").classList.remove("hidden");
+  showEvent();
+});
+S=freshState();
+</script>
+</body>
+</html>
