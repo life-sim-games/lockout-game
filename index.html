@@ -85,6 +85,7 @@ button{font:inherit;cursor:pointer;min-height:48px}
 .primary{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;margin-top:14px}
 .primary:active{background:var(--red-d)}
 .secondary{display:block;width:100%;background:var(--navy);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:900;font-size:16px;margin-top:10px}
+.share-x{display:block;width:100%;background:#000;color:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-weight:900;font-size:16px;margin-top:10px;text-align:center;text-decoration:none}
 
 /* log */
 .log{list-style:none;margin:0;padding:0;font-size:13px}
@@ -196,6 +197,7 @@ button{font:inherit;cursor:pointer;min-height:48px}
     <div class="panel">
       <h2>最終情勢</h2>
       <div id="endMeters"></div>
+      <a class="share-x" id="shareXBtn" href="#" target="_blank" rel="noopener">Xでポスト</a>
       <button class="secondary" id="restartBtn">もう一度、12月からやり直す</button>
     </div>
   </section>
@@ -514,6 +516,8 @@ function endGame(kind){
     summary="オーナー側・選手会の双方から不信任を突きつけられ、あなたは解任された。後任が交渉を引き継ぐが、開幕への時間はもう残っていない。"; showTerms=false;
   }
   $("endRank").textContent=rank; $("endTitle").textContent=title; $("endLead").textContent=lead; $("endSummary").textContent=summary;
+  var shareBody="⚾『ロックアウト 〜開幕を取り戻せ〜』結果：ランク"+rank+"／"+title+"／第"+S.week+"週に決着\n#ロックアウト #ブラウザゲーム";
+  $("shareXBtn").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(shareBody)+"&url="+encodeURIComponent("https://life-sim-games.github.io/lockout-game/");
   $("endTermsPanel").style.display=showTerms?"":"none";
   if(showTerms){ $("endTerms").innerHTML=termText().map(function(t){return "<li>"+t+"</li>";}).join(""); }
   renderMeters($("endMeters"));
